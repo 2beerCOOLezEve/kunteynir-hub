@@ -1,4 +1,5 @@
-﻿music/
+﻿music/*
+!music/.gitkeep
 *.db
 __pycache__/
 *.exe
