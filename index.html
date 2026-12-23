@@ -1,0 +1,569 @@
+﻿<!DOCTYPE html><html><head><meta charset="utf-8"><title>KUNTEYNIR DESKTOP 98</title><style>
+:root{--bg:#008080;--win:#c0c0c0;--bar:#000080;--lcd:#000;--txt:#0f0}
+body.denon{--bg:#1c1712;--win:#4e3a28;--bar:#8c4a12;--lcd:#140c05;--txt:#ffb020}
+*{box-sizing:border-box}body{background:var(--bg);font-family:Tahoma;font-size:13px;margin:0;padding:12px 12px 42px;min-height:100vh}
+body.crt::after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0px,rgba(0,0,0,.22) 1px,transparent 1px,transparent 3px),radial-gradient(circle,transparent 62%,rgba(0,0,0,.55) 100%);pointer-events:none;z-index:999}
+.desk{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.icons{display:flex;flex-direction:column;gap:12px;width:68px;user-select:none}
+.ico{text-align:center;color:#fff;cursor:pointer;padding:4px;text-shadow:1px 1px 0 #000}.ico:hover{background:rgba(0,0,128,.4);outline:1px dotted #fff}.ico b{display:block;font-size:24px}
+.win{background:var(--win);border:2px outset #fff;padding:4px;width:510px;max-width:100%;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.bar{background:var(--bar);color:#fff;font-weight:bold;padding:4px 8px;display:flex;justify-content:space-between;align-items:center}
+.lcd{background:var(--lcd);color:var(--txt);font-family:monospace;padding:8px;margin:6px 0;border:2px inset #808080}
+.mq{overflow:hidden;white-space:nowrap}.mq span{display:inline-block;padding-left:100%;animation:m 10s linear infinite}@keyframes m{100%{transform:translate(-100%,0)}}
+canvas{width:100%;height:48px;background:#050505;margin:4px 0;display:block}
+.btns,.dl{display:flex;gap:5px;margin:5px 0;flex-wrap:wrap}
+button{background:#c0c0c0;border:2px outset #fff;padding:3px 7px;cursor:pointer;font-size:12px}
+.fx{background:rgba(0,0,0,.15);border:2px inset #808080;padding:5px;margin:5px 0}
+.row{display:flex;align-items:center;margin:2px 0;font-size:12px;color:#fff;text-shadow:1px 1px 0 #000}.row label{width:95px}.row input{flex:1;margin:0 6px}.row span{width:44px;text-align:right;font-family:monospace}
+input[type=text]{flex:1;padding:4px}.list{background:var(--lcd);color:var(--txt);font-family:monospace;height:140px;overflow-y:auto;border:2px inset #808080;padding:4px}
+.item{padding:3px 5px;cursor:pointer}.item:hover,.active{background:var(--bar);color:#fff}audio{width:100%;height:28px}
+.mpc{width:430px}.pads{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.pad{background:#2a2a2a;color:#0f0;border:2px outset #888;padding:12px 4px;text-align:center;font-family:monospace;font-weight:bold;cursor:pointer;user-select:none}
+.pad.hit{background:#ff8800;color:#000;border:2px inset #fff}
+.seq{background:#111;padding:6px;border:2px inset #808080;margin-top:6px}.srow{display:flex;align-items:center;gap:2px;margin:3px 0}.srow b{width:54px;color:#0f0;font-family:monospace;font-size:11px}
+.st{flex:1;height:18px;background:#333;border:1px solid #555;cursor:pointer}.st.on{background:#0f0}.st.cur{outline:2px solid #ff0}
+.note{width:290px;display:none}.note textarea{width:100%;height:200px;font-family:monospace;padding:6px}
+.tb{position:fixed;bottom:0;left:0;right:0;height:30px;background:#c0c0c0;border-top:2px outset #fff;display:flex;align-items:center;padding:0 6px;gap:6px;font-size:12px;z-index:90}
+.sm{position:fixed;bottom:32px;left:4px;width:190px;background:#c0c0c0;border:2px outset #fff;display:none;flex-direction:column;z-index:95}.sm div{padding:6px 10px;cursor:pointer}.sm div:hover{background:#000080;color:#fff}
+</style></head><body class="denon crt">
+<div class="desk">
+  <div class="icons">
+    <div class="ico" onclick="tog('w_amp')"><b>📻</b>Winamp</div>
+    <div class="ico" onclick="tog('w_mpc')"><b>🥁</b>MPC-98</div>
+    <div class="ico" onclick="tog('w_note')"><b>📝</b>Блокнот</div>
+    <div class="ico" onclick="document.body.classList.toggle('crt')"><b>📺</b>CRT FX</div>
+  </div>
+  <div class="win" id="w_amp">
+    <div class="bar"><span>Winamp 2.91 - KUNTEYNIR HUB</span><span><button onclick="document.body.classList.toggle('crt')">CRT</button><button onclick="document.body.classList.toggle('denon')">Skin</button><button onclick="tog('w_amp')">_</button></span></div>
+    <div class="lcd"><div style="font-size:11px;opacity:.8">128 KBPS | 44 KHZ | STEREO</div><div class="mq"><span id="now">READY...</span></div><canvas id="eq" width="480" height="48"></canvas><audio id="player" controls></audio></div>
+    <div class="btns"><button onclick="prev()">Prev</button><button onclick="next()">Next</button><button onclick="shuffle()">Shuffle</button><button onclick="setFX(0.84,6,-3,0)">Slowed</button><button onclick="setFX(1,16,0,20)">Bass</button><button onclick="setFX(1,0,0,0)">Reset</button><button onclick="document.getElementById('up').click()">+ MP3</button><input type="file" id="up" multiple style="display:none" onchange="uploadFiles(this.files)"></div>
+    <div class="dl"><input type="text" id="url" placeholder="Ссылка..."><button onclick="dlUrl()">Скачать</button></div>
+    <div class="fx">
+      <div class="row"><label>Speed/Pitch:</label><input id="spd" type="range" min="0.6" max="1.4" step="0.02" value="1" oninput="upd()"><span id="vs">1.00x</span></div>
+      <div class="row"><label>Bass:</label><input id="bass" type="range" min="-15" max="20" step="1" value="0" oninput="upd()"><span id="vb">0 dB</span></div>
+      <div class="row"><label>Treble:</label><input id="treb" type="range" min="-15" max="15" step="1" value="0" oninput="upd()"><span id="vt">0 dB</span></div>
+      <div class="row"><label>Overdrive:</label><input id="dist" type="range" min="0" max="100" step="5" value="0" oninput="upd()"><span id="vd">0%</span></div>
+    </div>
+    <div class="dl"><input type="text" id="q" oninput="render()" placeholder="Поиск..."></div><div class="list" id="list"></div>
+  </div>
+  <div class="win mpc" id="w_mpc">
+    <div class="bar"><span>AKAI MPC-98 DRUM MACHINE</span><button onclick="tog('w_mpc')">_</button></div>
+    <div class="pads" id="pads"></div>
+    <div class="btns"><button onclick="togBeat()" id="bplay">▶ PLAY BEAT</button><button onclick="clearSeq()">Clear</button><span style="color:#fff;font-size:12px;margin-left:auto">BPM: <input id="bpm" type="number" value="95" min="60" max="180" style="width:52px"></span></div>
+    <div class="seq" id="seq"></div>
+  </div>
+  <div class="win note" id="w_note"><div class="bar"><span>Блокнот.txt</span><button onclick="tog('w_note')">X</button></div><textarea id="pad" placeholder="Заметки..."></textarea></div>
+</div>
+<div class="sm" id="sm"><div onclick="tog('w_amp');tog('sm')">📻 Winamp</div><div onclick="tog('w_mpc');tog('sm')">🥁 MPC-98 Битмейкер</div><div onclick="tog('w_note');tog('sm')">📝 Блокнот</div><div onclick="document.body.classList.toggle('crt');tog('sm')">📺 CRT-монитор</div><div onclick="document.body.classList.toggle('denon');tog('sm')">🎚️ Скин Denon/98</div></div>
+<div class="tb"><button onclick="tog('sm')"><b>🪟 Пуск</b></button><button onclick="tog('w_amp')">📻 Winamp</button><button onclick="tog('w_mpc')">🥁 MPC-98</button><button onclick="tog('w_note')">📝 Блокнот</button><span id="clk" style="margin-left:auto;font-family:monospace"></span></div>
+<script>
+let tr=[],i=0;const a=document.getElementById('player'),n=document.getElementById('now'),l=document.getElementById('list'),c=document.getElementById('eq'),x=c.getContext('2d'),pad=document.getElementById('pad');let ac,h,da,bf,tf,sh;
+function tog(id){const e=document.getElementById(id);e.style.display=(getComputedStyle(e).display==='none')?(id==='sm'?'flex':'block'):'none';}
+pad.value=localStorage.getItem('k_note')||'';pad.oninput=()=>localStorage.setItem('k_note',pad.value);
+setInterval(()=>document.getElementById('clk').textContent=new Date().toTimeString().slice(0,5),1000);
+function getAC(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac;}
+function mC(am){const n=44100,r=new Float32Array(n),k=am*2;for(let c=0;c<n;++c){const v=(c*2)/n-1;r[c]=k===0?v:((3+k)*v*20*(Math.PI/180))/(Math.PI+k*Math.abs(v));}return r;}
+function init(){if(bf)return;getAC();const s=ac.createMediaElementSource(a);bf=ac.createBiquadFilter();bf.type='lowshelf';bf.frequency.value=130;tf=ac.createBiquadFilter();tf.type='highshelf';tf.frequency.value=4000;sh=ac.createWaveShaper();sh.curve=mC(0);h=ac.createAnalyser();h.fftSize=128;s.connect(bf);bf.connect(tf);tf.connect(sh);sh.connect(h);h.connect(ac.destination);da=new Uint8Array(h.frequencyBinCount);upd();draw();}
+function draw(){requestAnimationFrame(draw);h.getByteFrequencyData(da);x.fillStyle='#050505';x.fillRect(0,0,c.width,c.height);const w=c.width/32;for(let j=0;j<32;j++){const v=(da[j]/255)*c.height,gr=x.createLinearGradient(0,c.height,0,0);gr.addColorStop(0,'#0f0');gr.addColorStop(0.6,'#ff0');gr.addColorStop(1,'#f00');x.fillStyle=gr;x.fillRect(j*w+1,c.height-v,w-2,v);}}
+function upd(){const s=parseFloat(document.getElementById('spd').value),b=parseFloat(document.getElementById('bass').value),t=parseFloat(document.getElementById('treb').value),d=parseFloat(document.getElementById('dist').value);document.getElementById('vs').textContent=s.toFixed(2)+'x';document.getElementById('vb').textContent=b+' dB';document.getElementById('vt').textContent=t+' dB';document.getElementById('vd').textContent=d+'%';a.preservesPitch=false;a.playbackRate=s;if(bf){bf.gain.value=b;tf.gain.value=t;sh.curve=mC(d);}}
+function setFX(s,b,t,d){document.getElementById('spd').value=s;document.getElementById('bass').value=b;document.getElementById('treb').value=t;document.getElementById('dist').value=d;upd();}
+a.onplay=()=>{init();upd();};
+function play(k){if(!tr.length)return;i=(k+tr.length)%tr.length;a.src='/files/'+encodeURIComponent(tr[i]);n.textContent=(i+1)+'. '+tr[i]+' *** KUNTEYNIR ***';a.play();render();}
+next=()=>play(i+1);prev=()=>play(i-1);shuffle=()=>play(Math.floor(Math.random()*tr.length));a.onended=next;
+function render(){const f=document.getElementById('q').value.toLowerCase();l.innerHTML='';tr.forEach((t,idx)=>{if(!t.toLowerCase().includes(f))return;const d=document.createElement('div');d.className='item'+(idx===i?' active':'');d.textContent=(idx+1)+'. '+t;d.onclick=()=>play(idx);l.appendChild(d);});}
+function loadTracks(auto){fetch('/api/tracks').then(r=>r.json()).then(d=>{tr=d;if(auto&&tr.length){n.textContent='1. '+tr[0];a.src='/files/'+encodeURIComponent(tr[0]);}render();});}
+async function uploadFiles(files){if(!files.length)return;const fd=new FormData();for(let f of files)fd.append('files',f);n.textContent='UPLOADING...';await fetch('/api/upload',{method:'POST',body:fd});loadTracks(tr.length===0);}
+async function dlUrl(){const u=document.getElementById('url');if(!u.value.trim())return;n.textContent='DOWNLOADING...';const r=await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u.value})}).then(x=>x.json());if(r.status==='ok'){u.value='';loadTracks(tr.length===0);n.textContent='SAVED!';}else{n.textContent='ERROR';}}
+loadTracks(true);
+
+const PADS=[{k:'q',n:'808 KICK'},{k:'w',n:'SNARE'},{k:'e',n:'HI-HAT'},{k:'a',n:'OPEN HAT'},{k:'s',n:'CLAP'},{k:'d',n:'COWBELL'},{k:'z',n:'LOW TOM'},{k:'x',n:'SUB BASS'},{k:'c',n:'SCRATCH'}];
+function hit(idx){const ctx=getAC(),t=ctx.currentTime,el=document.getElementById('p'+idx);if(el){el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),110);}const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);
+if(idx===0){o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(32,t+0.35);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.35);o.start(t);o.stop(t+0.35);}
+else if(idx===1||idx===4){const b=ctx.createBuffer(1,ctx.sampleRate*0.18,ctx.sampleRate),d=b.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=Math.random()*2-1;const ns=ctx.createBufferSource();ns.buffer=b;ns.connect(g);g.gain.setValueAtTime(0.7,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.18);ns.start(t);}
+else if(idx===2||idx===3){const dur=idx===2?0.05:0.25,b=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate),d=b.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=Math.random()*2-1;const ns=ctx.createBufferSource(),fl=ctx.createBiquadFilter();fl.type='highpass';fl.frequency.value=7000;ns.buffer=b;ns.connect(fl);fl.connect(g);g.gain.setValueAtTime(0.4,t);g.gain.exponentialRampToValueAtTime(0.01,t+dur);ns.start(t);}
+else if(idx===5){o.type='square';o.frequency.setValueAtTime(540,t);g.gain.setValueAtTime(0.4,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.22);o.start(t);o.stop(t+0.22);}
+else if(idx===6){o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(65,t+0.25);g.gain.setValueAtTime(0.8,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.25);o.start(t);o.stop(t+0.25);}
+else if(idx===7){o.type='triangle';o.frequency.setValueAtTime(55,t);g.gain.setValueAtTime(0.9,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.5);o.start(t);o.stop(t+0.5);}
+else{o.type='sawtooth';o.frequency.setValueAtTime(900,t);o.frequency.linearRampToValueAtTime(180,t+0.12);o.frequency.linearRampToValueAtTime(750,t+0.24);g.gain.setValueAtTime(0.4,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.25);o.start(t);o.stop(t+0.25);}}
+const pbox=document.getElementById('pads');PADS.forEach((p,idx)=>{const d=document.createElement('div');d.className='pad';d.id='p'+idx;d.innerHTML=p.n+'<br><small>['+p.k.toUpperCase()+']</small>';d.onmousedown=()=>hit(idx);pbox.appendChild(d);});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;const idx=PADS.findIndex(p=>p.k===e.key.toLowerCase());if(idx!==-1)hit(idx);});
+let grid=[[1,0,0,0,1,0,0,0,1,0,1,0,1,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0]],timer=null,step=0;
+const sbox=document.getElementById('seq');[0,1,2,5].forEach((pIdx,r)=>{const rw=document.createElement('div');rw.className='srow';rw.innerHTML='<b>'+PADS[pIdx].n.split(' ')[0]+'</b>';for(let c=0;c<16;c++){const st=document.createElement('div');st.className='st'+(grid[r][c]?' on':'');st.id='s_'+r+'_'+c;st.onclick=()=>{grid[r][c]^=1;st.classList.toggle('on');};rw.appendChild(st);}sbox.appendChild(rw);});
+function clearSeq(){grid=grid.map(r=>r.map(()=>0));document.querySelectorAll('.st').forEach(e=>e.classList.remove('on'));}
+function togBeat(){const b=document.getElementById('bplay');if(timer){clearInterval(timer);timer=null;b.textContent='▶ PLAY BEAT';return;}b.textContent='⏹ STOP';const ms=60000/parseInt(document.getElementById('bpm').value||95)/4;timer=setInterval(()=>{document.querySelectorAll('.st').forEach(e=>e.classList.remove('cur'));[0,1,2,5].forEach((pIdx,r)=>{document.getElementById('s_'+r+'_'+step).classList.add('cur');if(grid[r][step])hit(pIdx);});step=(step+1)%16;},ms);}
+</script></body></html>
+<script>
+function delTrack(e, name){
+  e.stopPropagation();
+  if(!confirm('Удалить трек: ' + name + '?')) return;
+  fetch('/api/tracks/' + encodeURIComponent(name), {method:'DELETE'}).then(()=>loadTracks(false));
+}
+render = function(){
+  const f = document.getElementById('q').value.toLowerCase();
+  l.innerHTML = '';
+  tr.forEach((t, idx) => {
+    if(!t.toLowerCase().includes(f)) return;
+    const d = document.createElement('div');
+    d.className = 'item' + (idx === i ? ' active' : '');
+    d.style.display = 'flex';
+    d.style.justifyContent = 'space-between';
+    d.style.alignItems = 'center';
+    d.innerHTML = '<span>' + (idx + 1) + '. ' + t + '</span><span style="color:#f44;font-weight:bold;padding:0 5px" title="Удалить">[X]</span>';
+    d.onclick = () => play(idx);
+    d.lastChild.onclick = (e) => delTrack(e, t);
+    l.appendChild(d);
+  });
+};
+render();
+</script>
+<canvas id="bg_cvs" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none"></canvas>
+<script>
+let zTop = 100;
+document.querySelectorAll('.win').forEach(w => {
+  const bar = w.querySelector('.bar');
+  w.addEventListener('mousedown', () => { w.style.zIndex = ++zTop; });
+  if(!bar) return;
+  bar.style.cursor = 'move';
+  bar.onmousedown = (e) => {
+    if(e.target.tagName === 'BUTTON') return;
+    const r = w.getBoundingClientRect();
+    w.style.position = 'fixed';
+    w.style.left = r.left + 'px';
+    w.style.top = r.top + 'px';
+    w.style.margin = '0';
+    w.style.zIndex = ++zTop;
+    const dx = e.clientX - r.left, dy = e.clientY - r.top;
+    document.onmousemove = (ev) => {
+      w.style.left = (ev.clientX - dx) + 'px';
+      w.style.top = (ev.clientY - dy) + 'px';
+    };
+    document.onmouseup = () => { document.onmousemove = null; document.onmouseup = null; };
+  };
+});
+
+const bgc = document.getElementById('bg_cvs'), bgx = bgc.getContext('2d');
+let bgMode = 0, cols = [], stars = [];
+function resizeBG(){
+  bgc.width = window.innerWidth; bgc.height = window.innerHeight;
+  cols = Array(Math.floor(bgc.width / 16)).fill(1);
+  stars = Array.from({length: 120}, () => ({x:(Math.random()-0.5)*bgc.width, y:(Math.random()-0.5)*bgc.height, z:Math.random()*bgc.width}));
+}
+window.addEventListener('resize', resizeBG); resizeBG();
+
+const wallBtn = document.createElement('button');
+wallBtn.textContent = '🌌 Обои';
+wallBtn.onclick = () => { bgMode = (bgMode + 1) % 3; if(bgMode === 0) bgx.clearRect(0,0,bgc.width,bgc.height); };
+document.querySelector('.tb').insertBefore(wallBtn, document.getElementById('clk'));
+
+setInterval(() => {
+  if(bgMode === 1){
+    bgx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+    bgx.fillRect(0, 0, bgc.width, bgc.height);
+    bgx.fillStyle = '#0f0';
+    bgx.font = '15px monospace';
+    cols.forEach((y, idx) => {
+      const ch = String.fromCharCode(0x30A0 + Math.random() * 96);
+      bgx.fillText(ch, idx * 16, y * 16);
+      cols[idx] = (y * 16 > bgc.height && Math.random() > 0.975) ? 0 : y + 1;
+    });
+  } else if(bgMode === 2){
+    bgx.fillStyle = '#000';
+    bgx.fillRect(0, 0, bgc.width, bgc.height);
+    bgx.fillStyle = '#fff';
+    stars.forEach(s => {
+      s.z -= 6;
+      if(s.z <= 1){ s.z = bgc.width; s.x = (Math.random()-0.5)*bgc.width; s.y = (Math.random()-0.5)*bgc.height; }
+      const sx = (s.x / s.z) * 300 + bgc.width / 2;
+      const sy = (s.y / s.z) * 300 + bgc.height / 2;
+      const sz = Math.max(1, (1 - s.z / bgc.width) * 3);
+      bgx.fillRect(sx, sy, sz, sz);
+    });
+  }
+}, 45);
+</script>
+<div class="win" id="w_icq" style="width:310px;position:fixed;bottom:38px;right:14px;z-index:85">
+  <div class="bar" style="background:linear-gradient(90deg,#1b6e1b,#38a838);cursor:move">
+    <span>🌼 ICQ 2002a [Online: <b id="icq_on">1</b>]</span>
+    <button onclick="tog('w_icq')">_</button>
+  </div>
+  <div style="display:flex;gap:4px;margin:5px 0">
+    <input type="text" id="icq_nick" value="Ваня" placeholder="Ник..." style="max-width:95px">
+    <button onclick="syncTrack()" style="flex:1;font-weight:bold" title="Включить текущий трек у всех">📡 Синхрон трек</button>
+  </div>
+  <div id="icq_box" class="lcd" style="height:175px;overflow-y:auto;font-size:12px;line-height:1.45;margin:4px 0"></div>
+  <div style="display:flex;gap:4px">
+    <input type="text" id="icq_in" placeholder="Написать в аську..." onkeydown="if(event.key==='Enter')sendICQ()">
+    <button onclick="sendICQ()">Send</button>
+  </div>
+</div>
+<script>
+const icqBtn = document.createElement('button');
+icqBtn.innerHTML = '🌼 ICQ';
+icqBtn.onclick = () => tog('w_icq');
+document.querySelector('.tb').insertBefore(icqBtn, document.getElementById('clk'));
+
+const wIcq = document.getElementById('w_icq');
+wIcq.addEventListener('mousedown', () => { wIcq.style.zIndex = ++zTop; });
+wIcq.querySelector('.bar').onmousedown = (e) => {
+  if(e.target.tagName === 'BUTTON') return;
+  const r = wIcq.getBoundingClientRect();
+  wIcq.style.left = r.left + 'px'; wIcq.style.top = r.top + 'px';
+  wIcq.style.right = 'auto'; wIcq.style.bottom = 'auto';
+  const dx = e.clientX - r.left, dy = e.clientY - r.top;
+  document.onmousemove = (ev) => { wIcq.style.left = (ev.clientX - dx) + 'px'; wIcq.style.top = (ev.clientY - dy) + 'px'; };
+  document.onmouseup = () => { document.onmousemove = null; document.onmouseup = null; };
+};
+
+function uhOh(){
+  try{
+    const ctx = getAC(), t = ctx.currentTime;
+    [587.33, 440].forEach((freq, idx) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, t + idx * 0.16);
+      g.gain.setValueAtTime(0.25, t + idx * 0.16);
+      g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.16 + 0.22);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t + idx * 0.16); o.stop(t + idx * 0.16 + 0.23);
+    });
+  }catch(e){}
+}
+
+const nickEl = document.getElementById('icq_nick');
+nickEl.value = localStorage.getItem('icq_nick') || 'Ваня';
+nickEl.oninput = () => localStorage.setItem('icq_nick', nickEl.value);
+
+const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+const ws = new WebSocket(proto + location.host + '/ws');
+const box = document.getElementById('icq_box');
+
+function addMsg(u, txt, ts, sys){
+  const d = document.createElement('div');
+  if(sys){ d.style.color = '#ff0'; d.textContent = '*** ' + txt; }
+  else { d.innerHTML = '<span style="color:#888">[' + ts + ']</span> <b style="color:#0ff">' + u + ':</b> ' + txt.replace(/</g,'&lt;'); }
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+ws.onmessage = (ev) => {
+  const m = JSON.parse(ev.data);
+  if(m.type === 'online') document.getElementById('icq_on').textContent = m.count;
+  else if(m.type === 'history'){ box.innerHTML = ''; m.msgs.forEach(x => addMsg(x.user, x.text, x.ts)); }
+  else if(m.type === 'chat'){
+    addMsg(m.user, m.text, m.ts);
+    if(m.user !== nickEl.value) uhOh();
+  }
+  else if(m.type === 'reload_tracks') loadTracks(false);
+  else if(m.type === 'sync'){
+    const idx = tr.indexOf(m.track);
+    if(idx !== -1){
+      i = idx; a.src = '/files/' + encodeURIComponent(tr[i]);
+      a.currentTime = m.time || 0;
+      n.textContent = (i + 1) + '. ' + tr[i] + ' [SYNC]';
+      if(m.playing) a.play().catch(()=>{}); else a.pause();
+      render();
+      addMsg('', m.user + ' включил трек: ' + tr[i], '', true);
+    }
+  }
+};
+
+function sendICQ(){
+  const inp = document.getElementById('icq_in');
+  if(!inp.value.trim()) return;
+  ws.send(JSON.stringify({type:'chat', user: nickEl.value || 'Anon', text: inp.value}));
+  inp.value = '';
+}
+
+function syncTrack(){
+  if(!tr[i]) return;
+  ws.send(JSON.stringify({type:'sync', user: nickEl.value || 'Anon', track: tr[i], time: a.currentTime, playing: !a.paused}));
+}
+</script>
+<script>
+const clrBtn = document.createElement('button');
+clrBtn.textContent = 'Clear';
+clrBtn.style.marginRight = '4px';
+clrBtn.onclick = () => { if(confirm('Очистить всю историю аськи?')) fetch('/api/chat', {method:'DELETE'}); };
+const icqBar = document.querySelector('#w_icq .bar');
+icqBar.insertBefore(clrBtn, icqBar.lastElementChild);
+</script>
+<script>
+const fxBox = document.querySelector('.fx');
+fxBox.insertAdjacentHTML('beforeend', `
+  <div class="row"><label>Echo (Delay):</label><input id="dly" type="range" min="0" max="0.7" step="0.05" value="0" oninput="updPro()"><span id="v_dly">0%</span></div>
+  <div class="row"><label>Reverb (Зал):</label><input id="rev" type="range" min="0" max="1" step="0.05" value="0" oninput="updPro()"><span id="v_rev">0%</span></div>
+  <div class="row"><label>Lo-Fi Radio:</label><input id="rad" type="range" min="0" max="100" step="5" value="0" oninput="updPro()"><span id="v_rad">0%</span></div>
+  <div class="row"><label>Pan (L / R):</label><input id="pan" type="range" min="-1" max="1" step="0.1" value="0" oninput="updPro()"><span id="v_pan">0.0</span></div>
+`);
+
+const btnsBox = document.querySelector('#w_amp .btns');
+btnsBox.insertAdjacentHTML('beforeend', `
+  <button onclick="proPreset(0.82,7,-3,0,0.2,0.55,0)">Slow+Rev</button>
+  <button onclick="proPreset(1,4,-6,25,0.1,0.2,75)">Кассета 04</button>
+`);
+
+let dlyNode, dlyFb, dlyWet, revNode, revWet, bpFilter, panNode, proReady = false;
+
+function buildImpulse(ctx, dur, decay){
+  const len = ctx.sampleRate * dur, imp = ctx.createBuffer(2, len, ctx.sampleRate);
+  for(let ch=0; ch<2; ch++){
+    const d = imp.getChannelData(ch);
+    for(let i=0; i<len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, decay);
+  }
+  return imp;
+}
+
+const origInit = init;
+init = function(){
+  origInit();
+  if(proReady || !ac) return;
+  proReady = true;
+  sh.disconnect();
+  
+  bpFilter = ac.createBiquadFilter(); bpFilter.type = 'bandpass'; bpFilter.frequency.value = 1100; bpFilter.Q.value = 0.001;
+  panNode = ac.createStereoPanner();
+  
+  dlyNode = ac.createDelay(1.0); dlyNode.delayTime.value = 0.32;
+  dlyFb = ac.createGain(); dlyFb.gain.value = 0.4;
+  dlyWet = ac.createGain(); dlyWet.gain.value = 0;
+  dlyNode.connect(dlyFb); dlyFb.connect(dlyNode); dlyNode.connect(dlyWet);
+  
+  revNode = ac.createConvolver(); revNode.buffer = buildImpulse(ac, 2.4, 2.5);
+  revWet = ac.createGain(); revWet.gain.value = 0;
+  revNode.connect(revWet);
+  
+  sh.connect(bpFilter);
+  bpFilter.connect(panNode);
+  bpFilter.connect(dlyNode);
+  bpFilter.connect(revNode);
+  
+  panNode.connect(h);
+  dlyWet.connect(h);
+  revWet.connect(h);
+  updPro();
+};
+
+function updPro(){
+  const dl = parseFloat(document.getElementById('dly').value);
+  const rv = parseFloat(document.getElementById('rev').value);
+  const rd = parseFloat(document.getElementById('rad').value);
+  const pn = parseFloat(document.getElementById('pan').value);
+  document.getElementById('v_dly').textContent = Math.round(dl*100) + '%';
+  document.getElementById('v_rev').textContent = Math.round(rv*100) + '%';
+  document.getElementById('v_rad').textContent = rd + '%';
+  document.getElementById('v_pan').textContent = pn.toFixed(1);
+  if(proReady){
+    dlyWet.gain.value = dl;
+    revWet.gain.value = rv;
+    panNode.pan.value = pn;
+    bpFilter.Q.value = rd === 0 ? 0.001 : (rd / 100) * 4.5;
+  }
+}
+
+function proPreset(s, b, t, d, dl, rv, rd){
+  setFX(s, b, t, d);
+  document.getElementById('dly').value = dl;
+  document.getElementById('rev').value = rv;
+  document.getElementById('rad').value = rd;
+  document.getElementById('pan').value = 0;
+  updPro();
+}
+
+const origReset = setFX;
+setFX = function(s,b,t,d){
+  origReset(s,b,t,d);
+  if(s===1 && b===0 && t===0 && d===0){
+    document.getElementById('dly').value = 0;
+    document.getElementById('rev').value = 0;
+    document.getElementById('rad').value = 0;
+    document.getElementById('pan').value = 0;
+    updPro();
+  }
+};
+</script>
+<script>
+const fxBox = document.querySelector('.fx');
+fxBox.insertAdjacentHTML('beforeend', `
+  <div class="row"><label>Echo (Delay):</label><input id="dly" type="range" min="0" max="0.7" step="0.05" value="0" oninput="updPro()"><span id="v_dly">0%</span></div>
+  <div class="row"><label>Reverb (Зал):</label><input id="rev" type="range" min="0" max="1" step="0.05" value="0" oninput="updPro()"><span id="v_rev">0%</span></div>
+  <div class="row"><label>Lo-Fi Radio:</label><input id="rad" type="range" min="0" max="100" step="5" value="0" oninput="updPro()"><span id="v_rad">0%</span></div>
+  <div class="row"><label>Pan (L / R):</label><input id="pan" type="range" min="-1" max="1" step="0.1" value="0" oninput="updPro()"><span id="v_pan">0.0</span></div>
+`);
+
+const btnsBox = document.querySelector('#w_amp .btns');
+btnsBox.insertAdjacentHTML('beforeend', `
+  <button onclick="proPreset(0.82,7,-3,0,0.2,0.55,0)">Slow+Rev</button>
+  <button onclick="proPreset(1,4,-6,25,0.1,0.2,75)">Кассета 04</button>
+`);
+
+let dlyNode, dlyFb, dlyWet, revNode, revWet, bpFilter, panNode, proReady = false;
+
+function buildImpulse(ctx, dur, decay){
+  const len = ctx.sampleRate * dur, imp = ctx.createBuffer(2, len, ctx.sampleRate);
+  for(let ch=0; ch<2; ch++){
+    const d = imp.getChannelData(ch);
+    for(let i=0; i<len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, decay);
+  }
+  return imp;
+}
+
+const origInit = init;
+init = function(){
+  origInit();
+  if(proReady || !ac) return;
+  proReady = true;
+  sh.disconnect();
+  
+  bpFilter = ac.createBiquadFilter(); bpFilter.type = 'bandpass'; bpFilter.frequency.value = 1100; bpFilter.Q.value = 0.001;
+  panNode = ac.createStereoPanner();
+  
+  dlyNode = ac.createDelay(1.0); dlyNode.delayTime.value = 0.32;
+  dlyFb = ac.createGain(); dlyFb.gain.value = 0.4;
+  dlyWet = ac.createGain(); dlyWet.gain.value = 0;
+  dlyNode.connect(dlyFb); dlyFb.connect(dlyNode); dlyNode.connect(dlyWet);
+  
+  revNode = ac.createConvolver(); revNode.buffer = buildImpulse(ac, 2.4, 2.5);
+  revWet = ac.createGain(); revWet.gain.value = 0;
+  revNode.connect(revWet);
+  
+  sh.connect(bpFilter);
+  bpFilter.connect(panNode);
+  bpFilter.connect(dlyNode);
+  bpFilter.connect(revNode);
+  
+  panNode.connect(h);
+  dlyWet.connect(h);
+  revWet.connect(h);
+  updPro();
+};
+
+function updPro(){
+  const dl = parseFloat(document.getElementById('dly').value);
+  const rv = parseFloat(document.getElementById('rev').value);
+  const rd = parseFloat(document.getElementById('rad').value);
+  const pn = parseFloat(document.getElementById('pan').value);
+  document.getElementById('v_dly').textContent = Math.round(dl*100) + '%';
+  document.getElementById('v_rev').textContent = Math.round(rv*100) + '%';
+  document.getElementById('v_rad').textContent = rd + '%';
+  document.getElementById('v_pan').textContent = pn.toFixed(1);
+  if(proReady){
+    dlyWet.gain.value = dl;
+    revWet.gain.value = rv;
+    panNode.pan.value = pn;
+    bpFilter.Q.value = rd === 0 ? 0.001 : (rd / 100) * 4.5;
+  }
+}
+
+function proPreset(s, b, t, d, dl, rv, rd){
+  setFX(s, b, t, d);
+  document.getElementById('dly').value = dl;
+  document.getElementById('rev').value = rv;
+  document.getElementById('rad').value = rd;
+  document.getElementById('pan').value = 0;
+  updPro();
+}
+
+const origReset = setFX;
+setFX = function(s,b,t,d){
+  origReset(s,b,t,d);
+  if(s===1 && b===0 && t===0 && d===0){
+    document.getElementById('dly').value = 0;
+    document.getElementById('rev').value = 0;
+    document.getElementById('rad').value = 0;
+    document.getElementById('pan').value = 0;
+    updPro();
+  }
+};
+</script>
+<script>
+document.querySelector('.fx').insertAdjacentHTML('beforeend',
+  '<div class="row"><label>Echo (Delay):</label><input id="dly" type="range" min="0" max="0.7" step="0.05" value="0" oninput="updPro()"><span id="v_dly">0%</span></div>' +
+  '<div class="row"><label>Reverb (Зал):</label><input id="rev" type="range" min="0" max="1" step="0.05" value="0" oninput="updPro()"><span id="v_rev">0%</span></div>' +
+  '<div class="row"><label>Lo-Fi Radio:</label><input id="rad" type="range" min="0" max="100" step="5" value="0" oninput="updPro()"><span id="v_rad">0%</span></div>' +
+  '<div class="row"><label>Pan (L / R):</label><input id="pan" type="range" min="-1" max="1" step="0.1" value="0" oninput="updPro()"><span id="v_pan">0.0</span></div>'
+);
+document.querySelector('#w_amp .btns').insertAdjacentHTML('beforeend',
+  '<button onclick="proPreset(0.82,7,-3,0,0.2,0.55,0)">Slow+Rev</button>' +
+  '<button onclick="proPreset(1,4,-6,25,0.1,0.2,75)">Кассета 04</button>'
+);
+let dlyNode, dlyFb, dlyWet, revNode, revWet, bpFilter, panNode, proReady = false;
+function buildImpulse(ctx, dur, decay){
+  const len = ctx.sampleRate * dur, imp = ctx.createBuffer(2, len, ctx.sampleRate);
+  for(let ch=0; ch<2; ch++){ const d = imp.getChannelData(ch); for(let i=0; i<len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, decay); }
+  return imp;
+}
+const origInit = init;
+init = function(){
+  origInit();
+  if(proReady || !ac) return;
+  proReady = true; sh.disconnect();
+  bpFilter = ac.createBiquadFilter(); bpFilter.type = 'bandpass'; bpFilter.frequency.value = 1100; bpFilter.Q.value = 0.001;
+  panNode = ac.createStereoPanner();
+  dlyNode = ac.createDelay(1.0); dlyNode.delayTime.value = 0.32;
+  dlyFb = ac.createGain(); dlyFb.gain.value = 0.4; dlyWet = ac.createGain(); dlyWet.gain.value = 0;
+  dlyNode.connect(dlyFb); dlyFb.connect(dlyNode); dlyNode.connect(dlyWet);
+  revNode = ac.createConvolver(); revNode.buffer = buildImpulse(ac, 2.4, 2.5);
+  revWet = ac.createGain(); revWet.gain.value = 0; revNode.connect(revWet);
+  sh.connect(bpFilter); bpFilter.connect(panNode); bpFilter.connect(dlyNode); bpFilter.connect(revNode);
+  panNode.connect(h); dlyWet.connect(h); revWet.connect(h); updPro();
+};
+function updPro(){
+  const dl = parseFloat(document.getElementById('dly').value), rv = parseFloat(document.getElementById('rev').value), rd = parseFloat(document.getElementById('rad').value), pn = parseFloat(document.getElementById('pan').value);
+  document.getElementById('v_dly').textContent = Math.round(dl*100) + '%'; document.getElementById('v_rev').textContent = Math.round(rv*100) + '%';
+  document.getElementById('v_rad').textContent = rd + '%'; document.getElementById('v_pan').textContent = pn.toFixed(1);
+  if(proReady){ dlyWet.gain.value = dl; revWet.gain.value = rv; panNode.pan.value = pn; bpFilter.Q.value = rd === 0 ? 0.001 : (rd / 100) * 4.5; }
+}
+function proPreset(s,b,t,d,dl,rv,rd){ setFX(s,b,t,d); document.getElementById('dly').value=dl; document.getElementById('rev').value=rv; document.getElementById('rad').value=rd; document.getElementById('pan').value=0; updPro(); }
+</script>
+<style>
+body.xp {
+  --bg: linear-gradient(180deg, #245edb 0%, #5b9be8 52%, #59a82b 53%, #3b7d18 100%);
+  --win: #ece9d8;
+  --bar: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #06f 88%, #003dd7 100%);
+  --lcd: #000;
+  --txt: #0f0;
+  --act: #316ac5;
+}
+body.xp .win {
+  border: 3px solid #0054e3;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 2px 4px 12px rgba(0,0,0,.45);
+}
+body.xp .bar {
+  border-radius: 4px 4px 0 0;
+  text-shadow: 1px 1px 1px #001d57;
+}
+body.xp .row {
+  color: #000;
+  text-shadow: none;
+}
+body.xp .tb {
+  background: linear-gradient(180deg, #3168d5 0%, #245edb 15%, #245edb 85%, #1941a5 100%);
+  border-top: none;
+  color: #fff;
+}
+body.xp .tb button:first-child {
+  background: linear-gradient(180deg, #388e3c 0%, #2e7d32 50%, #1b5e20 100%);
+  color: #fff;
+  border: none;
+  border-radius: 0 10px 10px 0;
+  padding: 4px 14px;
+  font-style: italic;
+  box-shadow: 1px 1px 3px rgba(0,0,0,.5);
+}
+body.xp .clock {
+  background: #0f8dea;
+  border: 1px solid #1042af;
+  color: #fff;
+}
+</style>
+<script>
+const xpBtn = document.createElement('button');
+xpBtn.textContent = '🪟 Тема XP';
+xpBtn.onclick = () => {
+  document.body.classList.toggle('xp');
+  if(document.body.classList.contains('xp')) document.body.classList.remove('denon');
+};
+document.querySelector('.tb').insertBefore(xpBtn, document.getElementById('clk'));
+document.body.classList.remove('denon');
+document.body.classList.add('xp');
+</script>
